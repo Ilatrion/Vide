@@ -1,0 +1,124 @@
+:root {
+  color-scheme: dark;
+  --canvas: #131313;
+  --panel: #1c1c1c;
+  --stage: #151515;
+  --card: #232323;
+  --control: #2a2a2a;
+  --line: #414141;
+  --ink: #f0f0f0;
+  --muted: #aaaaaa;
+  --accent: #f0f0f0;
+  --accent-ink: #171717;
+  --caption-line: #b7b7b7;
+  --marker: #efefef;
+
+  --stage-glow: color-mix(in srgb, var(--stage) 90%, var(--accent));
+  --divider: color-mix(in srgb, var(--canvas) 92%, var(--ink));
+  --hover: color-mix(in srgb, var(--control) 83%, var(--ink));
+  --secondary: color-mix(in srgb, var(--ink) 80%, var(--muted));
+  --accent-hover: color-mix(in srgb, var(--accent) 84%, var(--accent-ink));
+  --selection: color-mix(in srgb, var(--panel) 83%, var(--accent));
+  --selection-line: color-mix(in srgb, var(--panel) 47%, var(--accent));
+  --video: color-mix(in srgb, var(--stage) 73%, var(--accent));
+  --video-line: color-mix(in srgb, var(--accent) 80%, var(--stage));
+  --caption-bg: color-mix(in srgb, var(--panel) 76%, var(--caption-line));
+  --caption-selected: color-mix(in srgb, var(--caption-line) 65%, var(--ink));
+  --caption-ink: var(--ink);
+  --playhead: var(--ink);
+  --voice-lane: color-mix(in srgb, var(--stage) 94%, var(--accent));
+  --music-lane: color-mix(in srgb, var(--stage) 90%, var(--accent));
+  --effect-lane: color-mix(in srgb, var(--stage) 96%, var(--caption-line));
+  --wave-bg: color-mix(in srgb, #181818 76%, var(--accent));
+  --wave-line: color-mix(in srgb, #181818 26%, var(--accent));
+  --wave-selected: #ffffff;
+  --error-bg: #41272a;
+  --error-line: #a45f67;
+}
+
+:root[data-theme='studio'] {
+  --canvas: #101114;
+  --panel: #1b1c21;
+  --stage: #141519;
+  --card: #23262c;
+  --control: #292b31;
+  --line: #41464e;
+  --accent: #76e4d1;
+  --accent-ink: #102923;
+  --caption-line: #c5aa70;
+  --marker: #ffd47c;
+}
+
+:root[data-theme='midnight'] {
+  --canvas: #0c111d;
+  --panel: #141d2e;
+  --stage: #0e1625;
+  --card: #1a263b;
+  --control: #202f49;
+  --line: #3a4b67;
+  --muted: #a5b3cd;
+  --accent: #9ac5ff;
+  --accent-ink: #14213a;
+  --caption-line: #bcaaff;
+  --marker: #d3baff;
+}
+
+:root[data-theme='plum'] {
+  --canvas: #160f1b;
+  --panel: #221729;
+  --stage: #1a1120;
+  --card: #2b2034;
+  --control: #352642;
+  --line: #55415f;
+  --muted: #c0abc9;
+  --accent: #e5b3ff;
+  --accent-ink: #321942;
+  --caption-line: #f2a0bc;
+  --marker: #f6bc89;
+}
+
+:root[data-theme='forest'] {
+  --canvas: #101710;
+  --panel: #1a251c;
+  --stage: #121b15;
+  --card: #223025;
+  --control: #293a2d;
+  --line: #45594a;
+  --muted: #afc0b0;
+  --accent: #b9dc9d;
+  --accent-ink: #172519;
+  --caption-line: #d0ba79;
+  --marker: #eed694;
+}
+
+:root[data-theme='amber'] {
+  --canvas: #19130e;
+  --panel: #241b14;
+  --stage: #1c140f;
+  --card: #2d2119;
+  --control: #38291f;
+  --line: #5c4839;
+  --muted: #c5b1a1;
+  --accent: #ffba79;
+  --accent-ink: #301b12;
+  --caption-line: #e3a284;
+  --marker: #ffd38d;
+}
+
+:root[data-theme='paper'] {
+  color-scheme: light;
+  --canvas: #eeeae2;
+  --panel: #fbf8f2;
+  --stage: #e8e3d9;
+  --card: #f2eee6;
+  --control: #fffcf6;
+  --line: #bab1a4;
+  --ink: #20211f;
+  --muted: #5c5952;
+  --accent: #2f544a;
+  --accent-ink: #ffffff;
+  --caption-line: #816442;
+  --marker: #77562b;
+  --error-bg: #fbe0e2;
+  --error-line: #b76b74;
+}

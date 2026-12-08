@@ -1,0 +1,42 @@
+{
+  "appId": "studio.vide.desktop",
+  "productName": "Vide",
+  "asar": true,
+  "directories": {
+    "output": "release"
+  },
+  "files": [
+    "desktop/main.cjs",
+    "package.json"
+  ],
+  "extraResources": [
+    {
+      "from": "desktop-stage",
+      "to": "engine"
+    },
+    {
+      "from": "desktop/assets/vide.png",
+      "to": "vide.png"
+    }
+  ],
+  "win": {
+    "target": [
+      {
+        "target": "nsis",
+        "arch": [
+          "x64"
+        ]
+      }
+    ],
+    "icon": "desktop/assets/vide-mono.ico"
+  },
+  "nsis": {
+    "oneClick": false,
+    "perMachine": false,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "deleteAppDataOnUninstall": false,
+    "shortcutName": "Vide",
+    "createStartMenuShortcut": true
+  }
+}

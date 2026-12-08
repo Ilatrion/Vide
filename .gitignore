@@ -1,0 +1,15 @@
+.env
+.env.*
+node_modules/
+.venv/
+.vide-ready
+launch.log
+data/
+projects/
+dist/
+desktop-stage/
+release/
+build/
+__pycache__/
+.pytest_cache/
+*.spec
