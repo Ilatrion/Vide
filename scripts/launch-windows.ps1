@@ -4,6 +4,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 Set-Location $root
 $log = Join-Path $root 'launch.log'
+. (Join-Path $PSScriptRoot 'install-electron.ps1')
 function Refresh-Path {
     $env:Path = [Environment]::ExpandEnvironmentVariables(
         [Environment]::GetEnvironmentVariable('Path','Machine') + ';' +
@@ -92,40 +93,40 @@ try {
     $venv = Join-Path $root '.venv\Scripts\python.exe'
     $hadVenv = Test-Path -LiteralPath $venv
     if (-not (Test-Path $venv)) { & $python -m venv .venv; Check-Exit 'Python environment' }
-    $electron = Join-Path $root 'node_modules\electron\dist\electron.exe'
+    $electronPackage = Join-Path $root 'node_modules\electron\package.json'
     $stamp = Join-Path $root '.vide-ready'
     $inputs = @('backend/requirements.txt','package-lock.json','package.json','tsconfig.json','vite.config.ts','index.html','scripts/launch-windows.ps1')
     $inputs += Get-ChildItem (Join-Path $root 'src') -Recurse -File | ForEach-Object { $_.FullName }
     $fingerprint = ($inputs | ForEach-Object { (Get-FileHash $_ -Algorithm SHA256).Hash }) -join ':'
-    $needsSetup = -not $hadVenv -or -not (Test-Path $stamp) -or -not (Test-Path $electron) -or -not (Test-Path 'dist/index.html')
+    $needsSetup = -not $hadVenv -or -not (Test-Path $stamp) -or -not (Test-Path $electronPackage) -or -not (Test-Path 'dist/index.html')
     if (-not $needsSetup) { $needsSetup = (Get-Content $stamp -Raw).Trim() -ne $fingerprint }
     if ($needsSetup) {
         Write-Host 'First setup can take several minutes. Please keep this window open.'
         & $venv -m pip install -r backend/requirements.txt; Check-Exit 'Python dependencies'
-        & npm.cmd ci; Check-Exit 'Application dependencies'
-        if (-not (Test-Path $electron)) {
-            & node.exe node_modules/electron/install.js; Check-Exit 'Electron download'
-        }
+        & npm.cmd ci --ignore-scripts; Check-Exit 'Application dependencies'
         & npm.cmd run build; Check-Exit 'Interface build'
-        Set-Content -Path $stamp -Value $fingerprint -Encoding ASCII
+    }
+    $electron = Get-VideElectron
+    if (-not (Test-Path -LiteralPath $electron -PathType Leaf)) {
+        throw "Electron executable is missing after installation: $electron"
     }
     if (-not $FromShortcut) {
         & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'install-render-browser.ps1')
         if ($LASTEXITCODE -ne 0) {
             Write-Warning 'The editor can open, but video export may need to download the render browser again.'
         }
-        if ($needsSetup) {
-            Write-Host 'Downloading the speech recognition model...'
-            $env:HF_HOME = Join-Path $env:APPDATA 'Vide\models'
-            & $venv -c 'from faster_whisper.utils import download_model; download_model(''small'')'
-            if ($LASTEXITCODE -ne 0) {
-                Write-Warning 'The speech model will be downloaded again when you first use speech recognition.'
-            }
-        }
     }
-    # Start Electron directly: it owns the hidden Python process and its lifetime.
     Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
-    Start-Process -FilePath $electron -ArgumentList '.' -WorkingDirectory $root
+    Write-Host "Starting Electron: $electron"
+    try {
+        $process = Start-Process -FilePath $electron -ArgumentList '.' -WorkingDirectory $root -PassThru
+        if ($process.WaitForExit(1500) -and $process.ExitCode -ne 0) {
+            throw "Electron exited with code $($process.ExitCode)."
+        }
+    } catch {
+        throw "Could not launch Electron at '$electron': $($_.Exception.Message)"
+    }
+    if ($needsSetup) { Set-Content -Path $stamp -Value $fingerprint -Encoding ASCII }
     if (-not $FromShortcut) {
         try {
             New-VideShortcut
