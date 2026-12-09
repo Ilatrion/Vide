@@ -83,12 +83,13 @@ export function FrameControls({p,at,edit,seek,time}:{
 export function TakeControls({clip,add,change,seek,busy}:{
  clip:AudioClip;add:()=>void;change:(asset:string)=>void;seek:()=>void;busy:boolean;
 }){
+ const takes=clip.takes??[];
  return <fieldset className="workflow take-controls" disabled={busy}>
   <h3>Дубли озвучки</h3>
-  <button disabled={(clip.takes?.length??0)>=12} onClick={add}>＋ Добавить дубль</button>
-  {(clip.takes?.length??0)>1&&<>
+  <button disabled={takes.length>=12} onClick={add}>＋ Добавить дубль</button>
+  {takes.length>1&&<>
    <label>Активный дубль<select aria-label="Активный дубль" value={clip.asset} onChange={e=>change(e.target.value)}>
-    {clip.takes.map((take,i)=><option key={take.asset} value={take.asset}>{i+1}. {take.name}</option>)}
+    {takes.map((take,i)=><option key={take.asset} value={take.asset}>{i+1}. {take.name}</option>)}
    </select></label>
    <button onClick={seek}>К началу реплики</button>
   </>}
