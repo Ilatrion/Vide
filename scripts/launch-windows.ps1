@@ -107,14 +107,21 @@ try {
             & node.exe node_modules/electron/install.js; Check-Exit 'Electron download'
         }
         & npm.cmd run build; Check-Exit 'Interface build'
-        Write-Host 'Preparing the video renderer...'
-        & node.exe --input-type=module -e 'import {ensureBrowser} from ''@remotion/renderer''; await ensureBrowser()'
-        Check-Exit 'Video renderer browser'
-        Write-Host 'Downloading the speech recognition model...'
-        $env:HF_HOME = Join-Path $env:APPDATA 'Vide\models'
-        & $venv -c 'from faster_whisper.utils import download_model; download_model(''small'')'
-        Check-Exit 'Speech recognition model'
         Set-Content -Path $stamp -Value $fingerprint -Encoding ASCII
+    }
+    if (-not $FromShortcut) {
+        & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'install-render-browser.ps1')
+        if ($LASTEXITCODE -ne 0) {
+            Write-Warning 'The editor can open, but video export may need to download the render browser again.'
+        }
+        if ($needsSetup) {
+            Write-Host 'Downloading the speech recognition model...'
+            $env:HF_HOME = Join-Path $env:APPDATA 'Vide\models'
+            & $venv -c 'from faster_whisper.utils import download_model; download_model(''small'')'
+            if ($LASTEXITCODE -ne 0) {
+                Write-Warning 'The speech model will be downloaded again when you first use speech recognition.'
+            }
+        }
     }
     # Start Electron directly: it owns the hidden Python process and its lifetime.
     Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
